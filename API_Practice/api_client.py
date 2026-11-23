@@ -98,5 +98,27 @@ def fetch_authenticated_data(url):
             return data
         except requests.exceptions.RequestException:
             return None
-    return None
+    return None  
+
+# Identifying access errors
+
+def check_api_access(url):
+    try:
+        response = requests.get(url,timeout=10)
+        if response.status_code == 200:
+           return "Access granted"
+        if response.status_code == 401:
+           return "Invalid authentication"
+        if response.status_code == 403:
+           return "Permission denied"
+        response.raise_for_status()
+    except requests.exceptions.ConnectionError:
+        return "Connection failed"
+    except requests.exceptions.RequestException:
+        return "HTTP request failed"
+
+print(check_api_access("https://httpbin.org/status/401"))
+        
+
+    
 
