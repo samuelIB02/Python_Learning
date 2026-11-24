@@ -1,3 +1,4 @@
+import requests
 # Building LLM request + Adding a history 
 
 def build_chat_request(prompt, model="example-model",history=None):
@@ -37,4 +38,37 @@ request_data = build_chat_request(
 )
 
 print(request_data)
+
+# Register new messages to history
+
+def add_message(history, role, content):
+
+    message = {
+        "role": role,
+        "content": content
+        }
+    
+    history.append(message)
+    
+
+    return history
+
+# First LLM request with Ollama
+
+def send_chat_request(prompt, history=None):
+    
+    request_data = build_chat_request(prompt,"qwen3:4b-instruct",history)
+
+
+    request_data["stream"] = False
+
+    url = "http://localhost:11434/api/chat"
+
+    try:
+        response = requests.post(url,json=request_data,timeout=120)
+        response.raise_for_status()
+        data = response.json()
+        return data
+    except requests.exceptions.RequestException:
+        return None
 
