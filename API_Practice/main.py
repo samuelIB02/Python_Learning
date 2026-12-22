@@ -1,5 +1,6 @@
 from api_client import get_post,create_post,update_post,delete_post
 from llm_client import build_chat_request, add_message, send_chat_request,history, request_data
+import json
 
 
 # Testing api_client methods on main
@@ -20,7 +21,11 @@ final_message = build_chat_request("Can you show me an example?","example-model"
 print(final_message)
 '''
 # Calling real LMM
-history = []
+try:
+    with open("history.json", "r", encoding="utf-8") as file:
+        history = json.load(file)
+except FileNotFoundError:
+    history = []
 
 while True:
     prompt = input("You: ")
@@ -33,8 +38,12 @@ while True:
         add_message(history,"user",content=prompt)
         add_message(history,"assistant",content=final_message_real["message"]["content"])
         print(final_message_real["message"]["content"])
+        with open("history.json", "w", encoding="utf-8") as file:
+            json.dump(history,file,indent=4, ensure_ascii=False)
     else:
         print("Error connecting to the model")
+
+
 
 
 
